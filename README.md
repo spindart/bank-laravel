@@ -1,6 +1,6 @@
-# API de Carteira Financeira (Laravel + Sanctum)
+# Financial Wallet API (Laravel + Sanctum)
 
-Projeto Laravel para carteira financeira com autenticacao, operacoes financeiras seguras, reversao de transacoes, testes automatizados, observabilidade, processamento assincrono com filas e frontend em HTML/CSS/JS puro.
+Laravel project for a financial wallet with authentication, secure financial operations, transaction reversal, automated tests, observability, asynchronous queue processing, and a plain HTML/CSS/JS frontend.
 
 ## Stack
 
@@ -9,23 +9,23 @@ Projeto Laravel para carteira financeira com autenticacao, operacoes financeiras
 - MySQL 8.4
 - Redis 7
 - Laravel Reverb (WebSockets)
-- Laravel Sanctum (token Bearer)
+- Laravel Sanctum (Bearer token)
 - Docker (PHP-FPM + Nginx + MySQL + Redis)
 - PHPUnit
 
-## Arquitetura
+## Architecture
 
-- `app/Http/Controllers/Api/V1` - Controllers da API
-- `app/Http/Requests` - Validacoes de entrada
-- `app/Services` - Regras de negocio
-- `app/Repositories/Contracts` - Contratos de acesso a dados
-- `app/Repositories/Eloquent` - Implementacoes Eloquent
-- `app/Exceptions/Finance` - Excecoes de dominio
-- `app/Http/Middleware/RequestLoggingMiddleware.php` - Observabilidade de requests
-- `app/Jobs` - Processamento assincrono de operacoes financeiras
-- `resources/lang` - Traducoes de mensagens da API
+- `app/Http/Controllers/Api/V1` - API controllers
+- `app/Http/Requests` - Input validation
+- `app/Services` - Business rules
+- `app/Repositories/Contracts` - Data access contracts
+- `app/Repositories/Eloquent` - Eloquent implementations
+- `app/Exceptions/Finance` - Domain exceptions
+- `app/Http/Middleware/RequestLoggingMiddleware.php` - Request observability
+- `app/Jobs` - Asynchronous processing of financial operations
+- `resources/lang` - API message translations
 
-## Modelagem de dados
+## Data Modeling
 
 ### users
 
@@ -38,7 +38,7 @@ Projeto Laravel para carteira financeira com autenticacao, operacoes financeiras
 ### wallets
 
 - id
-- user_id (unique, FK para users)
+- user_id (unique, FK to users)
 - balance
 - timestamps
 
@@ -54,83 +54,83 @@ Projeto Laravel para carteira financeira com autenticacao, operacoes financeiras
 - original_transaction_id (nullable, unique)
 - created_at
 
-## Regras de negocio
+## Business Rules
 
-- Um usuario possui uma carteira (1:1).
-- Transferencia valida saldo antes de debitar.
-- Nao permite saldo negativo em transferencia.
-- Deposito, transferencia e reversao sao processados de forma assincrona via filas.
-- Operacoes retornam status `pending` imediatamente e sao processadas em background.
-- Transferencia eh idempotente quando o mesmo `idempotency_key` e enviado.
-- Reversao cria nova transacao `reversal`.
-- Reversao atualiza transacao original para `reversed`.
-- Reversao eh idempotente (repetir chamada nao duplica efeito).
-- Operacoes financeiras sao executadas com `DB::transaction`.
-- Mensagens da API sao traduzidas para portugues.
+- A user has one wallet (1:1).
+- Transfers validate the balance before debiting.
+- Negative balances are not allowed in transfers.
+- Deposits, transfers, and reversals are processed asynchronously via queues.
+- Operations return `pending` status immediately and are processed in the background.
+- Transfers are idempotent when the same `idempotency_key` is sent.
+- A reversal creates a new `reversal` transaction.
+- A reversal updates the original transaction to `reversed`.
+- Reversals are idempotent (repeating the call does not duplicate the effect).
+- Financial operations run with `DB::transaction`.
+- API messages are translated to Portuguese.
 
-## Como rodar com Docker
+## How to Run with Docker
 
-1. Copie o arquivo de ambiente:
+1. Copy the environment file:
 
 ```bash
 cp .env.example .env
 ```
 
-2. Suba os containers:
+2. Start the containers:
 
 ```bash
 docker compose up -d --build
 ```
 
-3. Instale dependencias:
+3. Install dependencies:
 
 ```bash
 docker compose exec app composer install
 ```
 
-4. Gere chave e rode migrations:
+4. Generate the key and run migrations:
 
 ```bash
 docker compose exec app php artisan key:generate
 docker compose exec app php artisan migrate
 ```
 
-O ambiente padrao ja sobe com Redis como backend de cache, fila e sessao.
+The default environment already uses Redis as the cache, queue, and session backend.
 
-5. Inicie o worker de filas (em outro terminal):
+5. Start the queue worker (in another terminal):
 
 ```bash
 docker compose exec app php artisan queue:work
 ```
 
-6. Inicie o servidor WebSocket do Reverb (em outro terminal):
+6. Start the Reverb WebSocket server (in another terminal):
 
 ```bash
 docker compose exec app php artisan reverb:start --host=0.0.0.0 --port=8081
 ```
 
-7. Acesse:
+7. Access:
 
 - API: `http://localhost:8080/api/v1`
 - Frontend: `http://localhost:8080`
 - Health check: `http://localhost:8080/up`
-- WebSocket Reverb: `ws://localhost:8081`
+- Reverb WebSocket: `ws://localhost:8081`
 
-## Fluxo de autenticacao
+## Authentication Flow
 
-1. `POST /api/v1/register` cria usuario e retorna token.
-2. `POST /api/v1/login` autentica e retorna token.
-3. Envie header `Authorization: Bearer {token}` nas rotas protegidas.
-4. `POST /api/v1/logout` invalida token atual.
+1. `POST /api/v1/register` creates a user and returns a token.
+2. `POST /api/v1/login` authenticates and returns a token.
+3. Send the `Authorization: Bearer {token}` header on protected routes.
+4. `POST /api/v1/logout` invalidates the current token.
 
 ## Endpoints
 
-### Publicos
+### Public
 
 - `POST /api/v1/register`
 - `POST /api/v1/login`
 
-### Protegidos (`auth:sanctum`)
+### Protected (`auth:sanctum`)
 
 - `POST /api/v1/broadcasting/auth`
 - `POST /api/v1/logout`
@@ -139,23 +139,23 @@ docker compose exec app php artisan reverb:start --host=0.0.0.0 --port=8081
 - `POST /api/v1/transfer`
 - `POST /api/v1/reverse/{transactionId}`
 - `GET /api/v1/transactions`
-  - Query params opcionais:
-    - `limit` (inteiro entre 1 e 100, padrao `20`)
-    - `offset` (inteiro maior ou igual a 0, padrao `0`)
+  - Optional query params:
+    - `limit` (integer between 1 and 100, default `20`)
+    - `offset` (integer greater than or equal to 0, default `0`)
     - `type` (`deposit`, `transfer`, `reversal`)
     - `status` (`pending`, `completed`, `reversed`)
-    - `date` (formato `YYYY-MM-DD`, filtra por data de criacao)
+    - `date` (`YYYY-MM-DD` format, filters by creation date)
 
-## Exemplos de request/response
+## Request/Response Examples
 
-### Registro
+### Registration
 
 Request:
 
 ```json
 {
-  "name": "Joao",
-  "email": "joao@example.com",
+  "name": "John",
+  "email": "john@example.com",
   "password": "12345678",
   "password_confirmation": "12345678"
 }
@@ -166,12 +166,12 @@ Response `201`:
 ```json
 {
   "success": true,
-  "message": "Usuario registrado com sucesso.",
+  "message": "User registered successfully.",
   "data": {
     "user": {
       "id": 1,
-      "name": "Joao",
-      "email": "joao@example.com"
+      "name": "John",
+      "email": "john@example.com"
     },
     "token": "1|..."
   },
@@ -179,7 +179,7 @@ Response `201`:
 }
 ```
 
-### Deposito
+### Deposit
 
 Request:
 
@@ -194,7 +194,7 @@ Response `200`:
 ```json
 {
   "success": true,
-  "message": "Deposito realizado com sucesso.",
+  "message": "Deposit completed successfully.",
   "data": {
     "id": 10,
     "type": "deposit",
@@ -205,17 +205,17 @@ Response `200`:
 }
 ```
 
-> **Nota**: Todas as operacoes financeiras retornam status `pending` e sao processadas em background. O status muda para `completed` apos processamento pela fila.
+> **Note**: All financial operations return `pending` status and are processed in the background. The status changes to `completed` after queue processing.
 >
-> Quando os jobs concluem com sucesso, o backend emite eventos via Reverb para atualizar automaticamente o dashboard do usuario.
+> When jobs complete successfully, the backend emits events via Reverb to automatically update the user dashboard.
 
-## Traducoes
+## Translations
 
-As mensagens da API sao traduzidas para portugues. O idioma pode ser configurado via variavel `APP_LOCALE` no arquivo `.env` (padrao: `pt`).
+API messages are translated to Portuguese. The language can be configured via the `APP_LOCALE` variable in the `.env` file (default: `pt`).
 
-Arquivos de traducao: `resources/lang/pt/messages.php` e `resources/lang/en/messages.php`.
+Translation files: `resources/lang/pt/messages.php` and `resources/lang/en/messages.php`.
 
-### Transferencia
+### Transfer
 
 Request:
 
@@ -227,70 +227,70 @@ Request:
 }
 ```
 
-A propriedade `idempotency_key` e opcional, mas quando fornecida garante que repeticoes da mesma requisicao retornem a mesma transacao em vez de duplicar o efeito.
+The `idempotency_key` property is optional, but when provided it ensures that repeating the same request returns the same transaction instead of duplicating the effect.
 
-### Reversao
+### Reversal
 
 Request:
 
 ```http
 POST /api/v1/reverse/15
-Authorization: Bearer 1|...
+Authorization: Bearer {token}
 ```
 
-## Tratamento de erros
+## Error Handling
 
-Padrao de erro JSON:
+JSON error format:
 
 ```json
 {
   "success": false,
-  "message": "Mensagem de erro",
+  "message": "Error message",
   "data": null,
   "errors": {
-    "campo": ["detalhe"]
+    "field": ["detail"]
   }
 }
 ```
 
-## Testes
+## Tests
 
-Executar:
+Run:
 
 ```bash
 docker compose exec app php artisan test
 ```
 
-Cobertura implementada:
+Implemented coverage:
 
-- Deposito
-- Transferencia
-- Saldo insuficiente
-- Reversao
-- Idempotencia da reversao
+- Deposit
+- Transfer
+- Insufficient balance
+- Reversal
+- Reversal idempotency
 
-## Observabilidade
+## Observability
 
-- Logs estruturados em operacoes de deposito/transferencia/reversao.
-- Logs de erro com contexto de usuario e transacao.
-- Middleware com log de request e `duration_ms`.
-- Headers de diagnostico:
+- Structured logs for deposit/transfer/reversal operations.
+- Error logs with user and transaction context.
+- Middleware with request logging and `duration_ms`.
+- Diagnostic headers:
   - `X-Request-Id`
   - `X-Response-Time-Ms`
 
 ## Frontend
 
-Frontend simples em:
+Simple frontend in:
 
 - `resources/views/wallet-app.blade.php`
 
-Funcionalidades:
+Features:
 
 - Login
-- Registro
-- Dashboard com saldo
-- Deposito
-- Transferencia
-- Historico
-- Feedback visual e loader
-- Atualizacao automatica via WebSocket apos conclusao dos jobs
+- Registration
+- Balance dashboard
+- Deposit
+- Transfer
+- History
+- Visual feedback and loader
+- Automatic updates via WebSocket after jobs complete
